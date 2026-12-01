@@ -1,6 +1,8 @@
 # Hevy Bench
 
-Log Hevy routines on a Garmin Forerunner 955. Press **START** (upper right) to log a set. Rest starts automatically, and the final set uploads one private workout to Hevy. Offline workouts stay on the watch and retry while the app is open.
+**For Garmin Forerunner 955 models only.** The 955 and 955 Solar share the same build. Tested on the standard 955.
+
+Log Hevy routines from your watch. Press **START** (upper right) to log a set. Rest starts automatically, and the final set uploads one private workout to Hevy. Offline workouts stay on the watch and retry while the app is open.
 
 | Choose a routine | Log a set | Adjust the weight |
 | --- | --- | --- |
