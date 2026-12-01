@@ -1,48 +1,62 @@
 # Hevy Bench
 
-Open **Hevy Bench**. An active workout resumes immediately, including an interrupted Push Day from an older build. Otherwise the watch fetches your Hevy routines via Garmin Connect. Scroll with UP/DOWN and press START on the routine you want. Choosing a routine saves its prescription on the watch before the first set.
+Log a Hevy strength routine on a Garmin Forerunner 955. Choose your routine on the watch, press the upper-right button after each set, and put your phone back in your gym bag. The watch handles rest timers and sends one private workout to your Hevy history when you log the final set.
 
-Press START to log a rep or distance set. Tap weight or quantity, adjust with UP/DOWN, confirm with START or cancel with BACK. While editing weight, tap **Switch to lb** or **Switch to kg**. UP/DOWN move to the next 5 lb or 2.5 kg increment. START remembers the unit for that exercise. Switching units alone preserves the original load. The second row shows reps, seconds or metres as prescribed. For a timed set, START begins the countdown. At zero the watch vibrates, logs the set and advances. START during the countdown immediately logs the full displayed duration. BACK cancels the attempt. Reopening resumes the countdown or logs an expired set. Distance is manually confirmed. Blank weight and 0 kg both mean bodyweight. UP from bodyweight selects the first increment. Rep ranges display in parentheses and start at the lower bound when no fixed count is prescribed. Rest follows the exercise prescription (90 seconds if unspecified, none if zero).
+## A workout on the watch
 
-During rest, UP/DOWN add or remove 15 seconds, START skips and BACK undoes the previous set. From the set screen DOWN undoes and BACK exits for later recovery. To discard, press UP from an unselected set screen, select **Discard workout** with DOWN and confirm with START. **Keep workout** is the default. Discard returns to the chooser.
+| Choose a routine | Log a set |
+| --- | --- |
+| ![Routine chooser with Push Day selected and Pull Day below](docs/screenshots/routines.png) | ![Dumbbell Press, set 1 of 2, with 20.41 kg and 8 reps](docs/screenshots/set.png) |
+| **Adjust the weight** | **Rest between sets** |
+| ![Weight editor showing 50 lb, Switch to kg, and START to save](docs/screenshots/weight.png) | ![Rest countdown showing 1 minute 30 seconds and the upcoming set](docs/screenshots/rest.png) |
 
-The final set finishes the session and automatically submits one private workout to Hevy. Until then, logging, editing, undo and discard are local. The completion screen shows the upload status. Tap **New workout** or reopen to archive the session and choose again. Offline uploads remain queued and retry while the app is open. Tap the completion status or **Check upload** in the chooser to retry. If a submission may have succeeded, the watch checks Hevy history before writing again. A routine containing an empty exercise or a set with multiple quantity types is marked unsupported.
+Screenshots from the Garmin Forerunner 955 simulator using a sample routine.
 
-## Hevy settings
+1. **Choose a routine.** Open **Hevy Bench** from the watch’s activity list. Scroll with UP/DOWN on the left, then press START (upper right). The chooser loads your existing Hevy routines through Garmin Connect on your paired phone. Once selected, the routine is saved on the watch.
+2. **Log what you lifted.** If the weight and reps look right, press START once. To change either value, tap it, adjust with UP/DOWN, and press START to save. Press START again after doing the set to log it. BACK (lower right) cancels an edit.
+3. **Match the equipment.** Tap the weight, then **Switch to lb** or **Switch to kg**. For example, 20.41 kg displays as 45 lb. Switching preserves the load. UP/DOWN move to the next 5 lb or 2.5 kg increment, and START remembers the unit for that exercise. Zero or blank weight means bodyweight.
+4. **Rest, then continue.** Rest starts automatically when prescribed. UP/DOWN add or remove 15 seconds, START skips rest, and BACK undoes the set you just logged. The watch vibrates when rest ends. For a timed exercise, START begins the set timer. At zero it logs automatically. Pressing START early logs the full displayed duration.
+5. **Finish in Hevy.** Logging the final set completes the workout and starts the upload. If offline, the watch keeps the completed session and retries while the app is open. Tap the upload status on the completion screen or **Check upload** in the routine chooser.
 
-The routine chooser reads the official HTTPS API using the configured Hevy Pro personal key. [Hevy API schema](https://developers.hevy.com/openapi.json)
+To leave mid-workout, press BACK from the normal set screen. Reopening the app resumes your session. DOWN on that screen undoes the previous set. To abandon the session, press UP, choose **Discard workout**, and confirm with START.
 
-For a fresh sideload, set **Hevy API key** in the Connect IQ simulator’s App Settings Editor for HEVYBNCH, then copy its generated **HEVYBNCH.SET** from the simulator’s GARMIN/APPS/SETTINGS folder to the same folder on the watch. The phone settings editor requires a store installation. The settings file contains the key; keep it private and remove temporary copies after transfer. [Garmin sideload settings guidance](https://forums.garmin.com/developer/connect-iq/f/discussion/253496/is-there-any-way-to-change-settings-in-sideloaded-app)
+## Install on a Forerunner 955
 
-## Build and simulate on this Mac
+Hevy Bench is a personal sideload built with Garmin Connect IQ and Monkey C. Setup requires a USB data cable, Garmin Connect paired with your watch, and a **Hevy Pro** account with at least one saved routine. There are two files to install: the watch app (`.prg`) and your private Hevy settings (`.SET`).
 
-Run from the project directory with Java available on PATH. A private DER signing key was generated at the location below for this project. Keep it outside source control.
+### 1. Build the watch app
+
+Install the Garmin Connect IQ SDK and the **Forerunner 955** device profile with SDK Manager. Generate a developer signing key using the Monkey C extension in VS Code, or use your existing key. The project has been built with SDK 8.4.1 for the `fr955` target. [Garmin setup and signing-key guide](https://developer.garmin.com/connect-iq/connect-iq-basics/getting-started/)
+
+From the repository root on macOS, set these paths to your installed SDK directory and signing key. Compiling produces `bin/HEVYBNCH.prg`. Then start the simulator and load the app to configure it.
 
 ```sh
-sdk="$HOME/Library/Application Support/Garmin/ConnectIQ/Sdks/connectiq-sdk-mac-8.4.1-2026-02-03-e9f77eeaa"
-key="$HOME/.config/hevy-garmin/developer_key.der"
+sdk="/path/to/connectiq-sdk"
+key="/path/to/developer_key.der"
 mkdir -p bin
 "$sdk/bin/monkeyc" -f monkey.jungle -d fr955 -y "$key" -o bin/HEVYBNCH.prg -w -r
 "$sdk/bin/connectiq"
-# Once the simulator is open
+# Run after the simulator window opens
 "$sdk/bin/monkeydo" bin/HEVYBNCH.prg fr955
 ```
 
-Recovery check: select a routine, log a set, skip any rest, exit with BACK, and reopen. Verify the same exercise and next set appear. Discard the session to return to the routine chooser.
+### 2. Connect your Hevy account
 
-## Install over USB
+Generate a personal API key in Hevy’s web **Settings → Developer**. With HEVYBNCH loaded in the simulator, open the **App Settings Editor**, enter the key in **Hevy API key**, and save. The editor writes `HEVYBNCH.SET` under the simulator’s `GARMIN/APPS/SETTINGS` folder. On macOS, look in `$TMPDIR/com.garmin.connectiq/GARMIN/APPS/SETTINGS/`. Keep this file private because it contains your API key. [Hevy’s API key guide](https://help.hevyapp.com/hc/en-us/articles/44834585028375-How-to-Access-and-Use-the-Hevy-API)
 
-Connect the 955 with a data cable. Using an MTP file manager, copy `bin/HEVYBNCH.prg` to **Internal Storage → GARMIN → Apps**. On this Mac, the equivalent command for a fresh install is:
+### 3. Copy both files to the watch
 
-```sh
-mtp-sendfile bin/HEVYBNCH.prg /GARMIN/Apps
-```
+Connect the 955 over USB. Open its internal storage with an MTP file manager and copy the files to these locations.
 
-Wait for the transfer to finish and disconnect the watch. From the watch face, press START and select **Hevy Bench**. The 955 on firmware 29.52 rejected the original SDK 7.2.1 signature. The replacement built with SDK 8.4.1 was copied to the watch and verified byte-for-byte over USB. The owner confirmed installation, launched the app on a standard Forerunner 955, and logged all three sets with the upper-right button.
+| File | Watch folder |
+| --- | --- |
+| `bin/HEVYBNCH.prg` | `GARMIN/Apps/` |
+| `HEVYBNCH.SET` from the simulator | `GARMIN/Apps/SETTINGS/` |
 
-## Feasibility notes
+Disconnect the watch, wait for the installation message, then press START from the watch face and select **Hevy Bench**. If the chooser says **API key needed**, check the settings filename and folder. If it reports a connection error, check that the paired phone has internet access and Garmin Connect can reach the watch.
 
-- The installed `fr955` profile covers 955 / Solar, with API 5.0.0, 768 KiB watch-app memory, a 260 × 260 round touch display and START mapped to Enter. The hardware has five buttons. Garmin currently lists API 5.2 and a 64-colour MIP panel for the pair. [Garmin device table](https://developer.garmin.com/connect-iq/compatible-devices/)
-- Workouts for Hevy (MIT) couples its set editor to a richer workout session. RepFlow (GPL-3.0) includes offline sync and recovery. A one-screen original implementation keeps this milestone smaller. Routines for Hevy provided a store UX reference. Its listing does not identify a source licence or include the 955 among its listed Forerunner additions. [Workouts for Hevy](https://github.com/zweihochzehn/garmin-hevy-app) · [RepFlow](https://github.com/cyuss/repflow) · [Routines for Hevy](https://apps.garmin.com/en-US/apps/fe6d90db-a65f-467c-8852-5af21fd7d754)
+## Current scope
 
-Next check is an end-to-end workout on the 955, including finishing offline and reconnecting.
+The app targets the standard Forerunner 955 and supports sets prescribed in reps, seconds or metres. Distance is entered manually. Routines with empty exercises or sets that combine multiple quantity types are marked unsupported. The watch records strength sets and workout start and end times. Heart rate and Garmin activity recording are outside the current scope.
+
+The next field check is to finish a workout offline, reopen the app after reconnecting, and verify that one complete entry appears in Hevy history.
