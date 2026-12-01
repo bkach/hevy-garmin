@@ -1,6 +1,6 @@
 # Hevy Bench
 
-Log Hevy routines from your watch. Press **START** (upper right) to log a set. Rest starts automatically, and the final set uploads one private workout to Hevy. Offline workouts stay on the watch and retry while the app is open.
+Create your routines in Hevy. At the gym, choose a saved routine on your watch and follow it set by set. Press **START** (upper right) to log a set. Rest starts automatically, and the final set uploads one private workout to Hevy. Offline workouts stay on the watch and retry while the app is open.
 
 | Choose a routine | Log a set | Adjust the weight |
 | --- | --- | --- |
