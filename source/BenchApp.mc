@@ -41,10 +41,7 @@ class BenchInput extends WatchUi.BehaviorDelegate {
     }
 
     function onMenu() as Boolean {
-        if (!workout.complete()) {
-            var confirm = new DiscardView(workout.loggedCount());
-            WatchUi.pushView(confirm, new DiscardInput(workout, confirm), WatchUi.SLIDE_UP);
-        }
+        workout.openMenu();
         return true;
     }
 
@@ -80,6 +77,8 @@ class BenchInput extends WatchUi.BehaviorDelegate {
 }
 
 class BenchView extends WatchUi.View {
+    private const EDIT_COLOR = 0x55AAFF;
+    private const ATTENTION_COLOR = 0xFFAA55;
     private var routine as Dictionary;
     private var plan as Array;
     private const STORAGE_KEY = "pushDay.v1";
@@ -149,6 +148,50 @@ class BenchView extends WatchUi.View {
                 break;
             }
         }
+    }
+
+    function openMenu() as Void {
+        if (complete() || editing != null || setUntil != null || restUntil != 0 || saveFailed || resetFailed) { return; }
+        var menu = new WatchUi.Menu2({:title=>"Workout menu"});
+        menu.addItem(new WatchUi.MenuItem("View workout", null, :overview, null));
+        menu.addItem(new WatchUi.MenuItem("Discard workout", null, :discard, null));
+        WatchUi.pushView(menu, new WorkoutMenuInput(self), WatchUi.SLIDE_UP);
+    }
+
+    function openOverview() as Void {
+        var overview = new WatchUi.Menu2({:title=>title()});
+        overview.addItem(new WatchUi.MenuItem(loggedCount() + " / " + plan.size() + " sets", "Workout progress", :progress, null));
+        for (var i = 0; i < plan.size();) {
+            var set = plan[i] as Dictionary;
+            var count = set["count"] as Number;
+            var prescription = overviewTarget(set);
+            var detail = count + " x " + prescription;
+            for (var n = 1; n < count; n++) {
+                if (!prescription.equals(overviewTarget(plan[i+n]))) {
+                    detail = count + " sets / varied";
+                    break;
+                }
+            }
+            var label = set["name"] as String;
+            if (i + count <= loggedCount()) { label = "Done: " + label; }
+            else if (i <= loggedCount()) {
+                label = "Now: " + label;
+                detail = "Set " + (loggedCount() - i + 1) + "/" + count + " / " + overviewTarget(plan[loggedCount()]);
+            }
+            overview.addItem(new WatchUi.MenuItem(label, detail, i, null));
+            i += count;
+        }
+        WatchUi.pushView(overview, new OverviewInput(), WatchUi.SLIDE_UP);
+    }
+
+    private function overviewTarget(set as Dictionary) as String {
+        var value = set["value"] == null ? "?" : set["value"].toString();
+        var range = set["range"];
+        if (range instanceof Dictionary && range["start"] != null && range["end"] != null) {
+            value = range["start"] + "-" + range["end"];
+        }
+        var key = set["template"] == null ? set["name"] : set["template"];
+        return value + " " + set["unit"] + " / " + formatLoad(set["kg"], poundExercises[key] == true);
     }
 
     function loggedCount() as Number {
@@ -427,7 +470,9 @@ class BenchView extends WatchUi.View {
         var align = Graphics.TEXT_JUSTIFY_CENTER;
         var middle = align | Graphics.TEXT_JUSTIFY_VCENTER;
         if (saveFailed || resetFailed) {
+            dc.setColor(ATTENTION_COLOR, Graphics.COLOR_BLACK);
             dc.drawText(center, 84, Graphics.FONT_MEDIUM, "Save failed", align);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             dc.drawText(center, 130, Graphics.FONT_SMALL, "Retry save", align);
             buttonCue(dc, :enter, :retry);
             return;
@@ -455,9 +500,13 @@ class BenchView extends WatchUi.View {
             dc.drawText(center, 77, Graphics.FONT_LARGE, "Complete", align);
             dc.drawText(center, 115, Graphics.FONT_SMALL, loggedSets.size() == 1 ? "1 set" : loggedSets.size() + " sets", align);
             if (routine["id"] != null) {
-                dc.drawText(center, 139, Graphics.FONT_XTINY, HevyUpload.status(HevyUpload.job(HevyUpload.jobKey(routine))), align);
+                var job = HevyUpload.job(HevyUpload.jobKey(routine));
+                if (HevyUpload.needsAttention(job)) { dc.setColor(ATTENTION_COLOR, Graphics.COLOR_BLACK); }
+                dc.drawText(center, 139, Graphics.FONT_XTINY, HevyUpload.status(job), align);
+                dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             }
             dc.drawRoundedRectangle(53, 166, 154, 39, 8);
+            if (archiveFailed) { dc.setColor(ATTENTION_COLOR, Graphics.COLOR_BLACK); }
             dc.drawText(center, 170, Graphics.FONT_SMALL, archiveFailed ? "Retry archive" : "New workout", align);
             return;
         }
@@ -465,7 +514,9 @@ class BenchView extends WatchUi.View {
         if (editing != null) {
             var isWeight = editing == :weightField;
             dc.drawText(center, 58, Graphics.FONT_SMALL, isWeight ? "Weight" : (set["unit"].equals("reps") ? "Reps" : (set["unit"].equals("s") ? "Duration" : "Distance")), align);
+            dc.setColor(EDIT_COLOR, Graphics.COLOR_BLACK);
             dc.drawText(center, 130, Graphics.FONT_LARGE, isWeight ? weightText() : quantityText(), middle);
+            dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
             if (isWeight) {
                 dc.drawRoundedRectangle(61, REPS_Y + 14, 138, 42, 8);
                 dc.drawText(center, REPS_Y + 20, Graphics.FONT_SMALL, editPounds ? "Use kg" : "Use lb", align);
@@ -486,6 +537,7 @@ class BenchView extends WatchUi.View {
         if (range instanceof Dictionary && range["start"] != null && range["end"] != null) {
             dc.drawText(center, 201, Graphics.FONT_XTINY, range["start"] + "-" + range["end"] + " reps", align);
         }
+        buttonCue(dc, :up, :menu);
         buttonCue(dc, :enter, set["unit"].equals("s") ? :play : :check);
         if (loggedSets.size() > 0) { buttonCue(dc, :down, :undo); }
     }
@@ -514,17 +566,25 @@ class BenchView extends WatchUi.View {
     }
 
     private function displayedWeight() as Double {
-        var kg = weight == null ? 0.0d : weight.toDouble();
-        var value = usesPounds() ? kg / KG_PER_LB : kg;
+        return visibleLoad(weight, usesPounds());
+    }
+
+    private function visibleLoad(load as Numeric or Null, pounds as Boolean) as Double {
+        var kg = load == null ? 0.0d : load.toDouble();
+        var value = pounds ? kg / KG_PER_LB : kg;
         // Step from the visible hundredth, including 45.00 lb from a converted Hevy load.
         return Math.round(value * 100).toDouble() / 100;
     }
 
     private function weightText() as String {
-        if (bodyweight()) { return "Bodyweight"; }
-        var value = displayedWeight();
+        return formatLoad(weight, usesPounds());
+    }
+
+    private function formatLoad(load as Numeric or Null, pounds as Boolean) as String {
+        if (load == null || load == 0) { return "Bodyweight"; }
+        var value = visibleLoad(load, pounds);
         var format = value == value.toNumber() ? "%.0f" : (value * 10 == Math.round(value * 10) ? "%.1f" : "%.2f");
-        return value.format(format) + (usesPounds() ? " lb" : " kg");
+        return value.format(format) + (pounds ? " lb" : " kg");
     }
 
     private function quantityText() as String {

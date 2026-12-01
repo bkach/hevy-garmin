@@ -54,7 +54,8 @@ class DiscardInput extends WatchUi.BehaviorDelegate {
         }
         if (key == WatchUi.KEY_ENTER) {
             if (view.discardSelected) {
-                WatchUi.popView(WatchUi.SLIDE_DOWN);
+                WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
+                WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
                 workout.resetWorkout();
                 return true;
             }

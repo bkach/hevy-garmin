@@ -2,14 +2,17 @@
 
 Log Hevy routines on a Garmin Forerunner 955. Press **START** (upper right) to log a set. Rest starts automatically, and the final set uploads one private workout to Hevy. Offline workouts stay on the watch and retry while the app is open.
 
-| Choose a routine | Log a set | Edit weight | Rest |
-| --- | --- | --- | --- |
-| ![Routine chooser](docs/screenshots/routines.png) | ![Dumbbell press set](docs/screenshots/set.png) | ![Weight editor in pounds](docs/screenshots/weight.png) | ![Rest countdown](docs/screenshots/rest.png) |
+| Choose a routine | Log a set | Adjust the weight |
+| --- | --- | --- |
+| ![Push Day selected in the routine chooser](docs/screenshots/routines.png) | ![Bench Press at 60 kg for 8 reps](docs/screenshots/set.png) | ![Weight editor with 62.5 kg highlighted in blue and a button to switch to pounds](docs/screenshots/weight.png) |
+| **Rest between sets** | **Open the workout menu** | **Review progress** |
+| ![Rest timer at 1:30 before Cable Fly](docs/screenshots/rest.png) | ![Workout menu with View workout and Discard workout](docs/screenshots/menu.png) | ![Exercise overview with Bench Press done and Cable Fly on set 1 of 2](docs/screenshots/overview.png) |
 
-*Forerunner 955 simulator*
+*Sample routine in the Garmin Forerunner 955 simulator.*
 
 - **Edit:** Tap weight or reps, adjust with UP/DOWN, then press START to save. Switch between kg and lb in the weight editor.
 - **Rest:** UP/DOWN adjust by 15 seconds. START skips rest. BACK undoes the last set.
+- **Workout menu:** Press UP from the set screen to review exercise targets and progress, or discard with confirmation. BACK returns one screen.
 - **Resume:** Press BACK from the set screen to leave. Reopen the app to continue.
 
 ## Install

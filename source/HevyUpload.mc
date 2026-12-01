@@ -296,6 +296,11 @@ module HevyUpload {
         WatchUi.pushView(menu, new HevyStatusInput(id), WatchUi.SLIDE_UP);
     }
 
+    function needsAttention(j as Dictionary or Null) as Boolean {
+        return j != null && (j["phase"].equals("blocked") || j["phase"].equals("notFound") ||
+            "API key needed".equals(j["message"]));
+    }
+
     function status(j as Dictionary or Null) as String {
         if (j == null) { return "Local only"; }
         if (j["phase"].equals("sent")) { return "Uploaded to Hevy"; }
