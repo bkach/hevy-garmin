@@ -1,6 +1,6 @@
 # Hevy Bench
 
-I built Hevy Bench so I could leave my phone in my gym bag between sets. You plan your routine in Hevy as usual, then open it on your Garmin to log the workout.
+Follow your saved Hevy routines and log each set on your Garmin.
 
 ## At the gym
 
