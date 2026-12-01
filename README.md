@@ -1,7 +1,5 @@
 # Hevy Bench
 
-**For Garmin Forerunner 955 models only.** The 955 and 955 Solar share the same build. Tested on the standard 955.
-
 Log Hevy routines from your watch. Press **START** (upper right) to log a set. Rest starts automatically, and the final set uploads one private workout to Hevy. Offline workouts stay on the watch and retry while the app is open.
 
 | Choose a routine | Log a set | Adjust the weight |
@@ -17,9 +15,14 @@ Log Hevy routines from your watch. Press **START** (upper right) to log a set. R
 - **Workout menu:** Press UP from the set screen to review exercise targets and progress, or discard with confirmation. BACK returns one screen.
 - **Resume:** Press BACK from the set screen to leave. Reopen the app to continue.
 
+## Prerequisites
+
+- **Garmin Forerunner 955 or 955 Solar only**, paired with Garmin Connect. Both use the same build. Tested on the standard 955.
+- **Hevy Pro** with a personal API key and at least one saved routine.
+
 ## Install
 
-You need a saved Hevy routine, a Hevy Pro API key, and a watch paired with Garmin Connect. Install the Connect IQ SDK and `fr955` device profile, then generate a developer signing key. [Garmin setup guide](https://developer.garmin.com/connect-iq/connect-iq-basics/getting-started/)
+Install the Connect IQ SDK and `fr955` device profile, then generate a developer signing key. [Garmin setup guide](https://developer.garmin.com/connect-iq/connect-iq-basics/getting-started/)
 
 With the SDK tools on your PATH, run from the repository root:
 
