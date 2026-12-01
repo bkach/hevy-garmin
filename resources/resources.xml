@@ -1,0 +1,4 @@
+<resources>
+    <string id="AppName">Hevy Bench</string>
+    <bitmap id="LauncherIcon" filename="bench.svg"/>
+</resources>

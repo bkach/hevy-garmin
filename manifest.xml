@@ -1,0 +1,8 @@
+<iq:manifest xmlns:iq="http://www.garmin.com/xml/connectiq" version="3">
+    <iq:application id="ff9b66dabbb542d1a3b7fd15c5600e39" type="watch-app"
+        name="@Strings.AppName" entry="BenchApp" launcherIcon="@Drawables.LauncherIcon" minApiLevel="3.2.0">
+        <iq:products><iq:product id="fr955"/></iq:products>
+        <iq:permissions><iq:uses-permission id="Communications"/></iq:permissions>
+        <iq:languages><iq:language>eng</iq:language></iq:languages>
+    </iq:application>
+</iq:manifest>

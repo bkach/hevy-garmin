@@ -1,0 +1,13 @@
+<resources>
+    <properties>
+        <property id="HevyApiKey" type="string"></property>
+    </properties>
+    <strings>
+        <string id="HevyApiKeyLabel">Hevy API key</string>
+    </strings>
+    <settings>
+        <setting propertyKey="@Properties.HevyApiKey" title="@Strings.HevyApiKeyLabel">
+            <settingConfig type="password"/>
+        </setting>
+    </settings>
+</resources>
