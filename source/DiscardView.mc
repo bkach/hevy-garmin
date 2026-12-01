@@ -16,13 +16,12 @@ class DiscardView extends WatchUi.View {
         dc.clear();
         var center = dc.getWidth() / 2;
         var align = Graphics.TEXT_JUSTIFY_CENTER;
-        dc.drawText(center, 28, Graphics.FONT_SMALL, "Current workout", align);
+        dc.drawText(center, 45, Graphics.FONT_SMALL, "Discard workout?", align);
         var detail = count == 1 ? "1 logged set" : count + " logged sets";
-        dc.drawText(center, 64, Graphics.FONT_SMALL, "Discard workout?", align);
-        dc.drawText(center, 92, Graphics.FONT_SMALL, detail, align);
-        drawChoice(dc, 127, "Keep workout", !discardSelected);
-        drawChoice(dc, 167, "Discard workout", discardSelected);
-        dc.drawText(center, 208, Graphics.FONT_XTINY, "START to confirm", align);
+        dc.drawText(center, 83, Graphics.FONT_XTINY, detail, align);
+        drawChoice(dc, 127, "Keep", !discardSelected);
+        drawChoice(dc, 167, "Discard", discardSelected);
+        buttonCue(dc, :enter, :check);
     }
 
     private function drawChoice(dc as Graphics.Dc, y as Number, label as String, selected as Boolean) as Void {

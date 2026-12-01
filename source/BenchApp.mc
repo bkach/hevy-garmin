@@ -89,7 +89,6 @@ class BenchView extends WatchUi.View {
     private const WEIGHT_Y = 86;
     private const REPS_Y = 148;
     private const ROW_HEIGHT = 56;
-    private const LOG_Y = 207;
     private var editing as Symbol or Null;
     private const KG_PER_LB = 0.45359237d;
     private var poundExercises as Dictionary = {};
@@ -211,10 +210,12 @@ class BenchView extends WatchUi.View {
             }
             return;
         }
-        if (y >= WEIGHT_Y && y < WEIGHT_Y + ROW_HEIGHT) {
+        var weightY = primaryQuantity() ? REPS_Y : WEIGHT_Y;
+        var targetY = primaryQuantity() ? WEIGHT_Y : REPS_Y;
+        if (y >= weightY && y < weightY + ROW_HEIGHT) {
             editPounds = usesPounds();
             editing = :weightField;
-        } else if (y >= REPS_Y && y < REPS_Y + ROW_HEIGHT) {
+        } else if (y >= targetY && y < targetY + ROW_HEIGHT) {
             editing = :repField;
         } else {
             return;
@@ -424,61 +425,73 @@ class BenchView extends WatchUi.View {
         dc.clear();
         var center = dc.getWidth() / 2;
         var align = Graphics.TEXT_JUSTIFY_CENTER;
+        var middle = align | Graphics.TEXT_JUSTIFY_VCENTER;
         if (saveFailed || resetFailed) {
             dc.drawText(center, 84, Graphics.FONT_MEDIUM, "Save failed", align);
-            dc.drawText(center, 133, Graphics.FONT_SMALL, "START to retry", align);
+            dc.drawText(center, 130, Graphics.FONT_SMALL, "Retry save", align);
+            buttonCue(dc, :enter, :retry);
             return;
         }
         if (setUntil != null) {
-            drawName(dc, 24, current()["name"]);
-            dc.drawText(center, 89, Graphics.FONT_LARGE,
-                countdown(setUntil), align);
-            dc.drawText(center, 146, Graphics.FONT_SMALL,
-                "START to log now", align);
-            dc.drawText(center, 193, Graphics.FONT_XTINY, "BACK to cancel", align);
+            drawName(dc, 45, current()["name"]);
+            dc.drawText(center, 130, Graphics.FONT_NUMBER_HOT, countdown(setUntil), middle);
+            buttonCue(dc, :enter, :check);
+            buttonCue(dc, :back, :cancel);
             return;
         }
         if (restUntil != 0) {
-            dc.drawText(center, 14, Graphics.FONT_SMALL, "REST", align);
-            dc.drawText(center, 42, Graphics.FONT_LARGE, countdown(restUntil), align);
-            drawName(dc, 82, current()["name"]);
-            var target = weightText() + " x " + quantityText();
-            dc.drawText(center, 123, Graphics.FONT_SMALL, target, align);
-            dc.drawText(center, 161, Graphics.FONT_XTINY, "UP +15s   DOWN -15s", align);
-            dc.drawText(center, 196, Graphics.FONT_XTINY, "START skip   BACK undo", align);
+            dc.drawText(center, 39, Graphics.FONT_SMALL, "Rest", align);
+            dc.drawText(center, 122, Graphics.FONT_NUMBER_HOT, countdown(restUntil), middle);
+            drawName(dc, 154, current()["name"]);
+            dc.drawText(center, 203, Graphics.FONT_XTINY, bodyweight() ? quantityText() : weightText() + " x " + quantityText(), align);
+            buttonCue(dc, :up, :plus);
+            buttonCue(dc, :down, :minus);
+            buttonCue(dc, :enter, :skip);
+            buttonCue(dc, :back, :undo);
             return;
         }
         if (complete()) {
-            drawName(dc, 24, title());
-            dc.drawText(center, 64, Graphics.FONT_LARGE, "Complete", align);
-            dc.drawText(center, 112, Graphics.FONT_SMALL, loggedSets.size() == 1 ? "1 set logged" : loggedSets.size() + " sets logged", align);
+            drawName(dc, 30, title());
+            dc.drawText(center, 77, Graphics.FONT_LARGE, "Complete", align);
+            dc.drawText(center, 115, Graphics.FONT_SMALL, loggedSets.size() == 1 ? "1 set" : loggedSets.size() + " sets", align);
             if (routine["id"] != null) {
                 dc.drawText(center, 139, Graphics.FONT_XTINY, HevyUpload.status(HevyUpload.job(HevyUpload.jobKey(routine))), align);
             }
-            dc.drawRoundedRectangle(48, 161, 164, 44, 8);
-            dc.drawText(center, 167, Graphics.FONT_SMALL, archiveFailed ? "Retry new workout" : "New workout", align);
+            dc.drawRoundedRectangle(53, 166, 154, 39, 8);
+            dc.drawText(center, 170, Graphics.FONT_SMALL, archiveFailed ? "Retry archive" : "New workout", align);
             return;
         }
-
         var set = current();
-        drawName(dc, 12, set["name"]);
-        var counter = Lang.format("Set $1$ of $2$", [set["index"] + 1, set["count"]]);
+        if (editing != null) {
+            var isWeight = editing == :weightField;
+            dc.drawText(center, 58, Graphics.FONT_SMALL, isWeight ? "Weight" : (set["unit"].equals("reps") ? "Reps" : (set["unit"].equals("s") ? "Duration" : "Distance")), align);
+            dc.drawText(center, 130, Graphics.FONT_LARGE, isWeight ? weightText() : quantityText(), middle);
+            if (isWeight) {
+                dc.drawRoundedRectangle(61, REPS_Y + 14, 138, 42, 8);
+                dc.drawText(center, REPS_Y + 20, Graphics.FONT_SMALL, editPounds ? "Use kg" : "Use lb", align);
+            }
+            buttonCue(dc, :up, :plus);
+            buttonCue(dc, :down, :minus);
+            buttonCue(dc, :enter, :check);
+            buttonCue(dc, :back, :cancel);
+            return;
+        }
+        drawName(dc, 15, set["name"]);
+        var counter = "Set " + (set["index"] + 1) + " of " + set["count"];
         if (set["type"] != null && !set["type"].equals("normal")) { counter += " " + set["type"]; }
+        dc.drawText(center, 61, Graphics.FONT_XTINY, counter, align);
+        dc.drawText(center, 126, Graphics.FONT_LARGE, primaryQuantity() ? quantityText() : weightText(), middle);
+        dc.drawText(center, 178, Graphics.FONT_MEDIUM, primaryQuantity() ? weightText() : quantityText(), middle);
         var range = set["range"];
         if (range instanceof Dictionary && range["start"] != null && range["end"] != null) {
-            counter += "  (" + range["start"] + "-" + range["end"] + ")";
+            dc.drawText(center, 201, Graphics.FONT_XTINY, range["start"] + "-" + range["end"] + " reps", align);
         }
-        dc.drawText(center, 54, Graphics.FONT_SMALL, counter, align);
-        drawRow(dc, WEIGHT_Y, weightText(), editing == :weightField);
-        if (editing == :weightField) {
-            dc.drawRoundedRectangle(35, REPS_Y, 190, ROW_HEIGHT, 10);
-            dc.drawText(center, REPS_Y + ROW_HEIGHT / 2, Graphics.FONT_SMALL, editPounds ? "Switch to kg" : "Switch to lb",
-                align | Graphics.TEXT_JUSTIFY_VCENTER);
-        } else {
-            drawRow(dc, REPS_Y, quantityText(), editing == :repField);
-        }
-        var hint = set["unit"].equals("s") ? "START timer" : "START to log";
-        dc.drawText(center, LOG_Y, Graphics.FONT_SMALL, editing == null ? hint : "START to save", align);
+        buttonCue(dc, :enter, set["unit"].equals("s") ? :play : :check);
+        if (loggedSets.size() > 0) { buttonCue(dc, :down, :undo); }
+    }
+
+    private function primaryQuantity() as Boolean {
+        return !current()["unit"].equals("reps") || bodyweight();
     }
 
     private function countdown(deadline as Number) as String {
@@ -547,15 +560,4 @@ class BenchView extends WatchUi.View {
         if (second.length() > 0) { dc.drawText(130, y + 20, font, second, Graphics.TEXT_JUSTIFY_CENTER); }
     }
 
-    private function drawRow(dc as Graphics.Dc, y as Number, value as String, selected as Boolean) as Void {
-        if (selected) {
-            dc.fillRoundedRectangle(35, y, 190, ROW_HEIGHT, 10);
-            dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
-        } else {
-            dc.drawRoundedRectangle(35, y, 190, ROW_HEIGHT, 10);
-        }
-        dc.drawText(dc.getWidth() / 2, y + ROW_HEIGHT / 2, Graphics.FONT_LARGE, value,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
-    }
 }

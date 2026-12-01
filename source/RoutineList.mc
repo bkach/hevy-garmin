@@ -13,7 +13,7 @@ class RoutineList extends WatchUi.Menu2 {
     private var pendingCount = 0;
 
     function initialize() {
-        Menu2.initialize({:title => "Choose routine"});
+        Menu2.initialize({:title => "Routines"});
         var ids = HevyUpload.pending();
         for (var i = 0; i < ids.size(); i++) {
             var j = HevyUpload.job(ids[i]);
