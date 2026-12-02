@@ -45,7 +45,7 @@ module HevyUpload {
         }
         return {"workout"=>{"title"=>routine["title"], "description"=>DESCRIPTION,
             "start_time"=>utc(routine["sessionId"]), "end_time"=>utc(endTime),
-            "is_private"=>true, "exercises"=>exercises}};
+            "is_private"=>false, "exercises"=>exercises}};
     }
 
     function pending() as Array {

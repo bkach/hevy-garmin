@@ -4,7 +4,7 @@ Follow your saved Hevy routines and log each set on your Garmin.
 
 ## At the gym
 
-Pick a routine on your watch. If the weight and reps look right, do the set and press **START** (top right). Your rest timer starts and you can see what’s next. After the last set, the watch sends the whole workout to Hevy as a private entry. If you finish offline, open the app once you’re connected and it’ll retry.
+Pick a routine on your watch. If the weight and reps look right, do the set and press **START** (top right). Your rest timer starts and you can see what’s next. After the last set, the watch posts the whole workout to your Hevy profile. If you finish offline, open the app once you’re connected and it’ll retry.
 
 | Choose a routine | Log a set | Adjust the weight |
 | --- | --- | --- |
